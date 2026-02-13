@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Askitom ❤️</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #ffd6e0;
+        font-family: monospace;
+        overflow: hidden;
+        position: relative;
+        transition: background 1s ease;
+    }
+
+    .pink-bg {
+        background: #ffc2d1;
+    }
+
+    .container {
+        text-align: center;
+        color: #5c2a3a;
+        z-index: 2;
+    }
+
+    h1 { font-size: 2.5em; }
+
+    button {
+        padding: 12px 25px;
+        margin: 10px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    #yesBtn {
+        background-color: #ff8fab;
+        color: white;
+        box-shadow: 0 0 15px #ff8fab;
+    }
+
+    #noBtn {
+        background-color: #888;
+        color: white;
+        position: absolute;
+        z-index: 3;
+    }
+
+    #letterBox, #asciiPage {
+        display: none;
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        max-width: 700px;
+        height: 400px;
+        overflow-y: auto;
+        text-align: left;
+        white-space: pre-wrap;
+        color: #5c2a3a;
+        z-index: 2;
+    }
+
+    #asciiPage {
+        font-size: 12px;
+        text-align: center;
+    }
+
+    #continueBtn {
+        display: none;
+        margin-top: 20px;
+        padding: 12px 25px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background-color: #ff8fab;
+        color: white;
+        box-shadow: 0 0 15px #ff8fab;
+        font-family: monospace;
+        z-index: 2;
+    }
+
+    .fadeIn {
+        animation: fade 1s ease-in forwards;
+    }
+
+    @keyframes fade {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .heart {
+        position: absolute;
+        color: #ff6f91;
+        animation: floatUp linear forwards;
+        z-index: 1;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0); opacity: 1; }
+        100% { transform: translateY(-100vh); opacity: 0; }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container" id="main">
+    <h1>Will you be my Valentine? 💖</h1>
+    <button id="yesBtn">Yes ❤️</button>
+    <button id="noBtn">No 😅</button>
+</div>
+
+<div id="letterBox"></div>
+<button id="continueBtn">Continue 💖</button>
+<div id="asciiPage"></div>
+
+<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const letterBox = document.getElementById("letterBox");
+const asciiPage = document.getElementById("asciiPage");
+const continueBtn = document.getElementById("continueBtn");
+const main = document.getElementById("main");
+
+let hasClicked = false;
+let yesSize = 1;
+
+// Runaway No button & grow Yes
+["mouseover", "touchstart"].forEach(event => {
+    noBtn.addEventListener(event, () => {
+        const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+        const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+
+        yesSize += 0.05;
+        yesBtn.style.transform = `scale(${yesSize})`;
+    });
+});
+
+// Yes button click
+yesBtn.addEventListener("click", () => {
+    if (hasClicked) return;
+    hasClicked = true;
+
+    main.style.display = "none";
+    letterBox.style.display = "block";
+    letterBox.classList.add("fadeIn");
+    document.body.classList.add("pink-bg");
+
+    const music = document.getElementById("bgMusic");
+    music.volume = 0.4;
+
+    playMusicSafely(music);
+
+    const message = `
+Happy Valentine’s Day AND Happy Birthday, my love :)
+
+You are my favorite notification,
+my safest place,
+and my happiest thought.
+
+Some people in this time, 
+whether they’re young and youthful,
+wise and mature
+`;
+
+    typeWriter(message, 0, 40, () => {
+        continueBtn.style.display = "inline-block";
+        continueBtn.classList.add("fadeIn");
+    });
+});
+
+// Continue button click
+continueBtn.addEventListener("click", () => {
+    letterBox.style.display = "none";
+    continueBtn.style.display = "none";
+    showAsciiPage();
+});
+
+// Safe audio play
+function playMusicSafely(audioElement) {
+    audioElement.play().catch((err) => {
+        console.log("Music play failed, retrying after user gesture:", err);
+        const tryPlay = () => {
+            audioElement.play().catch(err2 => console.log("Retry failed:", err2));
+            document.body.removeEventListener("click", tryPlay);
+        };
+        document.body.addEventListener("click", tryPlay);
+    });
+}
+/* Normal typewriter */
+function typeWriter(text, index, speed, callback) {
+    if (index < text.length) {
+        letterBox.innerHTML += text.charAt(index);
+        setTimeout(() => typeWriter(text, index + 1, speed, callback), speed);
+    } else if (callback) {
+        callback();
+    }
+}
+
+/* ASCII PAGE */
+function showAsciiPage() {
+    asciiPage.style.display = "block";
+    asciiPage.classList.add("fadeIn");
+
+    const bigHeart = `
+    ____________3535353535353535
+____________3535353535353535
+____________353535353535353535
+___________35353535353535353535
+__________3535353535353535353535
+_________353535353535353535353535
+_________3535353 X A V E Y 3535353
+________3535353535353535353535353535
+_______35353535353535353535353535353535
+_____353535353535353535353535353535353535
+___3535353535353535353535353535___3535353535
+__3535___35353535353535353535________3535
+_3535___3535_35353535353535___¶¶___¶¶
+3535___3535__3535___353535__¶¶¶¶¶¶¶¶¶¶
+35____3535__3535_____3535_¶¶¶¶¶¶¶¶¶¶¶¶¶
+______3535__3535______3535__¶¶¶¶¶¶¶¶¶
+_____3535___3535_______3535___¶¶¶¶¶
+_____3535___3535________3535___¶¶¶
+_____3535___3535_________3535___11,
+______35____3535__________35___11,
+______________35________________11,
+_______________________________11,
+_____________________________11,
+___________________________11,
+________________________¶¶¶_¶¶¶
+_______________________¶¶¶¶¶¶¶¶¶
+_______________________¶¶¶¶¶¶¶¶¶
+________________________¶¶¶¶¶¶¶
+_________________________¶¶¶¶¶
+__________________________¶¶¶
+___________________________¶
+______________________________11,
+________________________________11,
+__________________________________11,
+___________________________________11,
+___________________________________11,
+__________________________________11,
+_________________________________11,
+_______________________________11,
+___________________________¶¶__¶¶
+__________________________¶¶¶¶¶¶¶¶
+__________________________¶¶¶¶¶¶¶¶
+___________________________¶¶¶¶¶¶
+____________________________ ¶¶¶
+_____________________________ ¶
+____________________________11,
+__________________________11,
+_________________________11,
+___________________________11,
+_____________________________11,
+________________________________11,
+__________________________________11,
+______________35___________________11,
+______35____3535__________35_____11,
+_____3535___3535_________3535___11,
+_____3535___3535________3535___11,
+_____3535___3535_______3535___11,
+______3535__3535______3535 _¶¶_¶¶
+35____3535__3535_____3535 ¶¶¶¶¶¶¶
+3535___3535__3535___3535 ¶¶¶¶¶¶¶
+_3535___3535_3535353535 _¶¶¶¶¶
+__3535___35353535353535 _¶¶¶__3535
+___3535353535353535353535 _¶_353535
+_____3535353535353535353535353535
+_______35353 S I N E M 5353535
+________35353535353535353535
+_________353535353535353535
+_________35353535353535353
+__________3535353535353535
+___________35353535353535
+____________353535353535
+____________35353535
+____________353535
+
+             this screen wont stop me from feeling 
+             your warmth.
+`;
+
+    asciiPage.innerHTML = "";
+    typeWriterAscii(bigHeart, 0, 20); // 2x speed (20ms)
+}
+
+/* Faster typewriter for ASCII */
+function typeWriterAscii(text, index, speed) {
+    if (index < text.length) {
+        asciiPage.innerHTML += text.charAt(index);
+        setTimeout(() => typeWriterAscii(text, index + 1, speed), speed);
+    }
+}
+
+/* Floating hearts */
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.bottom = "-20px";
+    heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+    heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}
+
+setInterval(createHeart, 500);
+
+</script>
+
+</body>
+</html>
